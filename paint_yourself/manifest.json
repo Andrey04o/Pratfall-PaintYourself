@@ -1,0 +1,8 @@
+{
+  "Name": "Paint Yourself",
+  "Version": "0.1.0",
+  "Description": "Hand-paint your own character.",
+  "Author": "Andrey04o",
+  "Assembly": "PaintYourself.dll",
+  "AutoLoad": true
+}
