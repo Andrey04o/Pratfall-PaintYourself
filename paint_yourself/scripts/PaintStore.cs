@@ -254,8 +254,28 @@ public static class PaintStore
 		return true;
 	}
 
+	public static int Live(List<PaintTarget> targets)
+	{
+		int count = 0;
+
+		foreach (PaintTarget target in targets)
+		{
+			if (!target.Stale)
+			{
+				count++;
+			}
+		}
+
+		return count;
+	}
+
 	public static int Store(string id, List<PaintTarget> targets)
 	{
+		if (Live(targets) == 0)
+		{
+			return 0;
+		}
+
 		Begin(id);
 		int written = 0;
 

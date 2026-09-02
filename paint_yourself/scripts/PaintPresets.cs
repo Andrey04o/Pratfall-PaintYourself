@@ -34,14 +34,10 @@ public partial class PaintPresets : Node
 			return;
 		}
 
-		ulong mark = PaintProfile.Begin();
-
 		Collected();
 		Restoring(delta);
 		Saving();
 		Track();
-
-		PaintProfile.End("presets", mark);
 	}
 
 	private void Collected()
@@ -99,7 +95,7 @@ public partial class PaintPresets : Node
 
 	private void Commit()
 	{
-		if (_pending != null || _session.Targets.Count == 0 || Revision() == _clean)
+		if (_pending != null || Revision() == _clean || PaintStore.Live(_session.Targets) == 0)
 		{
 			return;
 		}
@@ -114,13 +110,32 @@ public partial class PaintPresets : Node
 
 	public void Flush()
 	{
-		if (_session == null || _pending != null || Revision() == _clean)
+		if (_session == null)
 		{
 			return;
 		}
 
-		PaintStore.Store(PaintStore.Current, _session.Targets);
-		_clean = Revision();
+		if (_saving != null)
+		{
+			while (_saved < _saving.Count)
+			{
+				PaintStore.Keep(PaintStore.Current, _saving[_saved]);
+				_saved++;
+			}
+
+			_saving = null;
+			return;
+		}
+
+		if (_pending != null || Revision() == _clean)
+		{
+			return;
+		}
+
+		if (PaintStore.Store(PaintStore.Current, _session.Targets) > 0)
+		{
+			_clean = Revision();
+		}
 	}
 
 	private void Saving()

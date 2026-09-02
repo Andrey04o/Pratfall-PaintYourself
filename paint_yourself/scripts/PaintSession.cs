@@ -74,9 +74,7 @@ public partial class PaintSession : Node
 
 		if (_frame++ % RevalidateInterval == 0)
 		{
-			ulong mark = PaintProfile.Begin();
 			Revalidate();
-			PaintProfile.End("revalidate", mark);
 		}
 
 		bool clear = Input.IsPhysicalKeyPressed(Key.F7);
@@ -100,9 +98,7 @@ public partial class PaintSession : Node
 
 		_tab.Sync();
 
-		ulong aiming = PaintProfile.Begin();
 		Aim();
-		PaintProfile.End("aim", aiming);
 	}
 
 	private void Aim()
@@ -410,9 +406,7 @@ public partial class PaintSession : Node
 			}
 		}
 
-		ulong mark = PaintProfile.Begin();
 		Recover();
-		PaintProfile.End("recover", mark);
 	}
 
 	private void Recover()

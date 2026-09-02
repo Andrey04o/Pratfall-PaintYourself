@@ -84,10 +84,7 @@ public partial class NetworkPaint : Node
 		}
 
 		_sinceSend = 0.0;
-
-		ulong mark = PaintProfile.Begin();
 		Flush();
-		PaintProfile.End("net-flush", mark);
 	}
 
 	private void Listen(bool on)
