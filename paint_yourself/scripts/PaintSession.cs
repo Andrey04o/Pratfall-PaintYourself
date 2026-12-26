@@ -12,6 +12,7 @@ public partial class PaintSession : Node
 	private PaintTab _tab;
 	private PaintControls _controls;
 	private PaintCursor _cursor;
+	private readonly PaintVrPointer _pointer = new PaintVrPointer();
 	private PaintVfx _vfx;
 	private NetworkPaint _network;
 	private PaintPresets _presets;
@@ -88,6 +89,8 @@ public partial class PaintSession : Node
 
 		if (!_tab.IsActive)
 		{
+			_pointer.Rest();
+
 			if (GodotObject.IsInstanceValid(_cursor))
 			{
 				_cursor.Hide();
@@ -103,29 +106,62 @@ public partial class PaintSession : Node
 
 	private void Aim()
 	{
-		Viewport viewport = GetViewport();
-		Camera3D camera = viewport?.GetCamera3D();
-
-		if (!GodotObject.IsInstanceValid(camera) || !GodotObject.IsInstanceValid(_cursor))
+		if (!GodotObject.IsInstanceValid(_cursor))
 		{
 			return;
 		}
 
-		Vector2 mouse = viewport.GetMousePosition();
+		_pointer.Poll();
 
-		if (_tab.Blocks(mouse))
+		Vector3 origin;
+		Vector3 direction;
+		bool pressed;
+
+		if (_pointer.Active)
 		{
-			_cursor.Hide();
-			Quiet();
-			return;
+			if (_pointer.OverUi && _tab.Blocks(_pointer.Pixel))
+			{
+				_cursor.Hide();
+				Quiet();
+				_pointer.Rest();
+				return;
+			}
+
+			origin = _pointer.Origin;
+			direction = _pointer.Direction;
+			pressed = _pointer.Pressed;
+		}
+		else
+		{
+			Viewport viewport = GetViewport();
+			Camera3D camera = viewport?.GetCamera3D();
+
+			if (!GodotObject.IsInstanceValid(camera))
+			{
+				return;
+			}
+
+			Vector2 mouse = viewport.GetMousePosition();
+
+			if (_tab.Blocks(mouse))
+			{
+				_cursor.Hide();
+				Quiet();
+				return;
+			}
+
+			origin = camera.ProjectRayOrigin(mouse);
+			direction = camera.ProjectRayNormal(mouse);
+
+			pressed = Input.IsMouseButtonPressed(MouseButton.Left)
+				&& !_controls.Orbiting
+				&& !Input.IsKeyPressed(Key.Space)
+				&& !Input.IsMouseButtonPressed(MouseButton.Middle);
 		}
 
 		bool shift = Input.IsKeyPressed(Key.Shift);
 		bool erasing = PaintSettings.Erasing;
 		PaintSettings.Erasing = erasing || shift;
-
-		Vector3 origin = camera.ProjectRayOrigin(mouse);
-		Vector3 direction = camera.ProjectRayNormal(mouse);
 
 		PaintHit best = default;
 		bool found = false;
@@ -144,14 +180,10 @@ public partial class PaintSession : Node
 			}
 		}
 
-		bool pressed = Input.IsMouseButtonPressed(MouseButton.Left)
-			&& !_controls.Orbiting
-			&& !Input.IsKeyPressed(Key.Space)
-			&& !Input.IsMouseButtonPressed(MouseButton.Middle);
-
 		if (found)
 		{
 			_cursor.Place(best.WorldPosition, best.WorldNormal);
+			_pointer.Aim(best.WorldPosition);
 
 			if (pressed && GodotObject.IsInstanceValid(_vfx))
 			{
@@ -180,6 +212,7 @@ public partial class PaintSession : Node
 		{
 			_cursor.Hide();
 			Quiet();
+			_pointer.Rest();
 		}
 
 		_painting = pressed;

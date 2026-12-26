@@ -1,7 +1,7 @@
 {
   "Name": "Paint Yourself",
-  "Version": "1.0.0",
-  "Description": "Adds a new paint tab to the Character Editor.\n\nShow your not-so-great drawings to your friends.\n\nIn multiplayer, everyone needs to install this mod to see the paint.\n\nYou can find the source code here: https://github.com/Andrey04o/Pratfall-PaintYourself",
+  "Version": "1.0.1",
+  "Description": "Adds a new paint tab to the Character Editor.\n\nShow your not-so-great drawings to your friends.\n\nIn multiplayer, everyone needs to install this mod to see the paint.\n\nYou can find the source code here: https://github.com/Andrey04o/Pratfall-PaintYourself\n\nCheck out my other mods:\nMirror In Park - https://steamcommunity.com/sharedfiles/filedetails/?id=3779859170\nPratfall VR - https://steamcommunity.com/sharedfiles/filedetails/?id=3780065234",
   "Author": "Andrey04o",
   "Assembly": "PaintYourself.dll",
   "AutoLoad": false
